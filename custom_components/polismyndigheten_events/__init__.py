@@ -24,6 +24,10 @@ async def async_setup_entry(hass, entry: ConfigEntry[Coordinator]) -> bool:
 
 
 async def _reload_entry(hass, entry):
+    # Reset a permanent 404 latch on explicit reload so endpoint recovery is tested.
+    feed = hass.data.get(DOMAIN)
+    if feed is not None:
+        feed.gone = False
     await hass.config_entries.async_reload(entry.entry_id)
 
 

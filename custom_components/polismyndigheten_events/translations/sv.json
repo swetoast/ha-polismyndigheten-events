@@ -22,7 +22,7 @@
               "ignore_summaries": "Hoppa över sammanfattningar"
             },
             "data_description": {
-              "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen. Samma notis kan visas i flera områden som överlappar.",
+              "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen. Överlappande områden kan var för sig rapportera samma notis.",
               "aliases": "Valfria exakta alias, separerade med kommatecken.",
               "center": "Ange latitud och longitud med decimalpunkt, till exempel 59.86, 17.64.",
               "radius_km": "Avstånd från centrum i kilometer.",
@@ -72,7 +72,7 @@
                 "ignore_summaries": "Hoppa över sammanfattningar"
               },
               "data_description": {
-                "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen. Samma notis kan visas i flera områden som överlappar.",
+                "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen. Överlappande områden kan var för sig rapportera samma notis.",
                 "aliases": "Valfria exakta alias, separerade med kommatecken.",
                 "center": "Ange latitud och longitud med decimalpunkt, till exempel 59.86, 17.64.",
                 "radius_km": "Avstånd från centrum i kilometer.",
@@ -103,7 +103,7 @@
                 "ignore_summaries": "Hoppa över sammanfattningar"
               },
               "data_description": {
-                "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen. Samma notis kan visas i flera områden som överlappar.",
+                "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen. Överlappande områden kan var för sig rapportera samma notis.",
                 "aliases": "Valfria exakta alias, separerade med kommatecken.",
                 "center": "Ange latitud och longitud med decimalpunkt, till exempel 59.86, 17.64.",
                 "radius_km": "Avstånd från centrum i kilometer.",
@@ -119,7 +119,7 @@
         "duplicate_area": "Området finns redan.",
         "invalid_center": "Ange giltig latitud och longitud separerade med kommatecken.",
         "invalid_radius": "Ange en giltig radie.",
-        "duplicate_coverage": "Ett annat område har samma matchningsregler."
+        "duplicate_coverage": "Ett annat område använder samma matchningsregler."
       },
       "abort": {
         "too_many_areas": "Högst 20 områden stöds.",

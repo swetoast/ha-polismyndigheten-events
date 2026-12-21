@@ -40,12 +40,22 @@ class NoticeCount(CoordinatorEntity, SensorEntity):
             self.async_write_ha_state()
 
     @property
+    def _area_state(self):
+        return (self.coordinator.data or {}).get(self.area_id)
+
+    @property
+    def available(self):
+        return super().available and self._area_state is not None
+
+    @property
     def native_value(self):
-        return self.coordinator.data[self.area_id].count
+        state = self._area_state
+        return state.count if state is not None else None
 
     @property
     def extra_state_attributes(self):
-        latest = self.coordinator.data[self.area_id].latest
+        state = self._area_state
+        latest = state.latest if state is not None else None
         if latest is None:
             return {"attribution": SOURCE}
         return {**latest.attributes(), **self.coordinator.translator.get(latest)}

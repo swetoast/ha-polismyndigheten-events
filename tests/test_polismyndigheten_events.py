@@ -9,7 +9,9 @@ from pathlib import Path
 import sys
 from types import ModuleType, SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
+
+from aiohttp import ClientConnectionError
 
 ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "polismyndigheten_events"
 PACKAGE = "_polismyndigheten_events_under_test"
@@ -43,6 +45,10 @@ class CoordinatorEntity:
         self.coordinator = coordinator
         self.writes = []
 
+    @property
+    def available(self):
+        return self.coordinator.last_update_success
+
     def _handle_coordinator_update(self):
         self.async_write_ha_state()
 
@@ -71,8 +77,8 @@ modules = {
 with patch.dict(sys.modules, {name: ModuleType(name) for name in modules}):
     for name, attrs in modules.items():
         vars(sys.modules[name]).update(attrs)
-    model, feed, translator, coordinator, event = [importlib.import_module(f"{PACKAGE}.{name}") for name in
-                                                   ("model", "feed", "translator", "coordinator", "event")]
+    model, feed, translator, coordinator, event, sensor = [importlib.import_module(f"{PACKAGE}.{name}") for name in
+                                                   ("model", "feed", "translator", "coordinator", "event", "sensor")]
 
 NOW = datetime.now(timezone.utc)
 AREA = {"name": "Borås", "mode": "name", "ignore_summaries": True, "radius_km": 15}
@@ -200,19 +206,143 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(session.calls), 2)
         self.assertEqual(worker.get(edited), result)
 
-    async def test_translation_failure_preserves_original_and_backs_off(self):
+    async def test_translation_failure_preserves_original_and_bounds_retries(self):
         hass = SimpleNamespace(disk={}, async_create_background_task=lambda coro, name: asyncio.create_task(coro))
-        session = Session(Response(200, {"message": {"content": '{"title_en": null}'}}))
+        bad = Response(503)
+        session = Session(bad, bad, bad)
         worker = translator.Translator(hass, session, "test", "http://ollama.example", "test-model", lambda: None)
         notice = model.parse_feed([row()])[0]
         worker.enqueue(notice)
-        worker.start()
-        await asyncio.wait_for(worker.queue.join(), 1)
-        worker.enqueue(notice)
-        self.assertTrue(worker.queue.empty())
+        sleep = AsyncMock()
+        with patch.object(translator, "asyncio", SimpleNamespace(sleep=sleep, CancelledError=asyncio.CancelledError)):
+            worker.start()
+            await asyncio.wait_for(worker.queue.join(), 1)
+            await worker.stop()
+        self.assertEqual(len(session.calls), 3)
+        self.assertEqual(sleep.await_count, 2)
+        self.assertFalse(worker.pending)
         self.assertEqual(worker.get(notice), {})
         self.assertEqual(notice.attributes()["summary_sv"], "Testtext")
+
+    async def test_arrival_during_backoff_is_translated_after_retry(self):
+        hass = SimpleNamespace(disk={}, async_create_background_task=lambda coro, name: asyncio.create_task(coro))
+        result = {"title_en": "Test", "summary_en": "Test text"}
+        good = Response(200, {"message": {"content": json.dumps(result)}})
+        session = Session(Response(503), good, good)
+        worker = translator.Translator(hass, session, "test", "http://ollama.example", "test-model", lambda: None)
+        first, second = model.parse_feed([row(1), row(2)])
+        sleeping, release = asyncio.Event(), asyncio.Event()
+        async def sleep(delay):
+            self.assertGreater(delay, 0)
+            sleeping.set()
+            await release.wait()
+        worker.enqueue(first)
+        with patch.object(translator, "asyncio", SimpleNamespace(sleep=sleep, CancelledError=asyncio.CancelledError)):
+            worker.start()
+            try:
+                await asyncio.wait_for(sleeping.wait(), 1)
+                worker.enqueue(second)
+                worker.enqueue(second)
+                self.assertEqual(worker.queue.qsize(), 2)
+                self.assertEqual(len(session.calls), 1)
+                release.set()
+                await asyncio.wait_for(worker.queue.join(), 1)
+                self.assertEqual(worker.get(first), result)
+                self.assertEqual(worker.get(second), result)
+            finally:
+                await worker.stop()
+        self.assertEqual(len(session.calls), 3)
+
+    async def test_feed_retains_last_good_without_masking_failure(self):
+        class Offline(Response):
+            async def __aenter__(self):
+                raise ClientConnectionError("offline")
+        session = Session(Response(200, [row(1)]), Offline(0), Response(200, [row(2)]))
+        client = feed.PoliceFeed(session)
+        with patch.object(feed, "monotonic", return_value=100):
+            first = await client.fetch()
+        with patch.object(feed, "monotonic", return_value=200):
+            with self.assertRaises(feed.FeedError):
+                await client.fetch()
+            with self.assertRaisesRegex(feed.FeedError, "Waiting before retrying"):
+                await client.fetch()
+            self.assertIs(client.last, first)
+            self.assertEqual(len(session.calls), 2)
+        with patch.object(feed, "monotonic", return_value=265):
+            self.assertEqual((await client.fetch())[0].id, 2)
+
+    async def test_lru_and_no_duplicate_shutdown_save(self):
+        hass = SimpleNamespace(disk={}, async_create_background_task=lambda coro, name: asyncio.create_task(coro))
+        result = {"title_en": "Test", "summary_en": "Test text"}
+        response = Response(200, {"message": {"content": json.dumps(result)}})
+        worker = translator.Translator(hass, Session(response), "test", "http://ollama.example", "test-model", lambda: None)
+        worker.store.async_save = AsyncMock()
+        first, second, third = model.parse_feed([row(1), row(2), row(3)])
+        worker.cache[translator.content_key(first)] = result
+        worker.cache[translator.content_key(second)] = result
+        self.assertEqual(worker.get(first), result)
+        worker.enqueue(third)
+        with patch.object(translator, "CACHE_LIMIT", 2):
+            worker.start()
+            await asyncio.wait_for(worker.queue.join(), 1)
+            await worker.stop()
+        self.assertEqual(worker.get(first), result)
+        self.assertEqual(worker.get(second), {})
+        self.assertEqual(worker.get(third), result)
+        self.assertEqual(worker.store.async_save.await_count, 1)
+
+    async def test_storage_error_keeps_translation_and_retries_dirty_save(self):
+        hass = SimpleNamespace(disk={}, async_create_background_task=lambda coro, name: asyncio.create_task(coro))
+        result = {"title_en": "Test", "summary_en": "Test text"}
+        response = Response(200, {"message": {"content": json.dumps(result)}})
+        changed = []
+        worker = translator.Translator(hass, Session(response), "test", "http://ollama.example", "test-model", lambda: changed.append(True))
+        worker.store.async_save = AsyncMock(side_effect=[OSError("test"), None])
+        notice = model.parse_feed([row()])[0]
+        worker.enqueue(notice)
+        worker.start()
+        with self.assertLogs(translator.__name__, level="WARNING"):
+            await asyncio.wait_for(worker.queue.join(), 1)
+        self.assertEqual(worker.get(notice), result)
+        self.assertEqual(changed, [True])
+        self.assertTrue(worker.dirty)
         await worker.stop()
+        self.assertFalse(worker.dirty)
+        self.assertEqual(worker.store.async_save.await_count, 2)
+
+    async def test_empty_source_rejects_invented_summary(self):
+        hass = SimpleNamespace(disk={})
+        result = {"title_en": "Test", "summary_en": "Invented"}
+        response = Response(200, {"message": {"content": json.dumps(result)}})
+        worker = translator.Translator(hass, Session(response), "test", "http://ollama.example", "test-model", lambda: None)
+        notice = replace(model.parse_feed([row()])[0], summary="")
+        worker.cache[translator.content_key(notice)] = result
+        self.assertEqual(worker.get(notice), {})
+        self.assertTrue(worker.dirty)
+        with self.assertRaisesRegex(ValueError, "no source text"):
+            await worker._translate(notice)
+
+    async def test_entities_handle_missing_area_without_replaying_initial_snapshot(self):
+        c = SimpleNamespace(data=None, last_update_success=False, translator=SimpleNamespace(get=lambda _: {}))
+        sub = SimpleNamespace(subentry_id="test-area", data=AREA)
+        ent, count = event.NoticeEvent(c, sub), sensor.NoticeCount(c, sub)
+        for data in (None, {}):
+            c.data = data
+            ent._handle_coordinator_update()
+            self.assertFalse(ent.available)
+            self.assertFalse(count.available)
+            self.assertIsNone(count.native_value)
+            self.assertEqual(count.extra_state_attributes, {"attribution": model.SOURCE})
+        c.last_update_success = True
+        first, second = model.parse_feed([row(1), row(2)])
+        c.data = {"test-area": coordinator.AreaState(1, first, (first,))}
+        ent._handle_coordinator_update()
+        self.assertTrue(ent.available)
+        self.assertEqual(count.native_value, 1)
+        self.assertFalse(any(ent.writes))
+        c.data = {"test-area": coordinator.AreaState(2, second, (second,))}
+        ent._handle_coordinator_update()
+        self.assertEqual(ent.writes[-1][1]["incident_id"], second.id)
 
     async def test_coordinator_and_native_event_do_not_drop_bursts_or_replay(self):
         calls = []
@@ -237,3 +367,101 @@ class AsyncTests(unittest.IsolatedAsyncioTestCase):
         entity._handle_coordinator_update()
         self.assertEqual(len(calls), 1)
         self.assertEqual(entity.writes[-1][1]["incident_id"], 3)
+
+    async def test_malformed_ollama_responses_do_not_back_off(self):
+        hass = SimpleNamespace(disk={}, async_create_background_task=lambda coro, name: asyncio.create_task(coro))
+        good = {"title_en": "Test", "summary_en": "Test text"}
+        session = Session(Response(200, []), Response(200, {"message": None}),
+                          Response(200, {"message": {"content": "invalid"}}),
+                          Response(200, {"message": {"content": json.dumps(good)}}))
+        worker = translator.Translator(hass, session, "test", "http://ollama.example", "test-model", lambda: None)
+        notices = [model.parse_feed([row(i)])[0] for i in range(1, 5)]
+        for notice in notices:
+            worker.enqueue(notice)
+        worker.start()
+        try:
+            await asyncio.wait_for(worker.queue.join(), 1)
+            self.assertEqual(worker.retry_after, 0)
+            self.assertEqual(worker.get(notices[-1]), good)
+            self.assertEqual(len(session.calls), 4)
+        finally:
+            await worker.stop()
+
+    async def test_lru_hit_order_survives_reload(self):
+        hass = SimpleNamespace(disk={})
+        def make():
+            return translator.Translator(hass, Session(), "test", "http://ollama.example", "test-model", lambda: None)
+        worker = make()
+        first, second = model.parse_feed([row(1), row(2)])
+        keys = [translator.content_key(n) for n in (first, second)]
+        result = {"title_en": "Test", "summary_en": "Test text"}
+        worker.cache.update(dict.fromkeys(keys, result))
+        worker.get(first)
+        await worker.stop()
+        worker = make()
+        with patch.object(translator, "CACHE_LIMIT", 1):
+            await worker.load()
+        self.assertEqual(list(worker.cache), keys[:1])
+
+    async def test_stored_radius_and_duplicate_feed_revision(self):
+        notice = model.parse_feed([row()])[0]
+        data = AREA | {"mode": "radius", "center": "57.72,12.94"}
+        for value in (None, True, "invalid", "nan", -1, 201):
+            self.assertFalse(model.Area.from_data(data | {"radius_km": value}).match(notice))
+        self.assertTrue(model.Area.from_data(data | {"radius_km": "15"}).match(notice))
+        self.assertTrue(model.Area.from_data(data | {"radius_km": "bad", "mode": "hybrid"}).match(notice))
+        old, revised = row(age=2), row(age=1) | {"summary": "Revised"}
+        tracker = model.NoticeTracker()
+        tracker.update(model.parse_feed([old]), NOW)
+        fresh, new = tracker.update(model.parse_feed([old, revised]), NOW)
+        self.assertEqual(fresh[0].summary, "Revised")
+        self.assertEqual(new, ())
+
+    async def test_transient_retry_moves_behind_other_queued_notice(self):
+        hass = SimpleNamespace(disk={}, async_create_background_task=lambda coro, name: asyncio.create_task(coro))
+        good = Response(200, {"message": {"content": json.dumps({"title_en": "Test", "summary_en": "Test text"})}})
+        session = Session(Response(503), good, good)
+        worker = translator.Translator(hass, session, "test", "http://ollama.example", "test-model", lambda: None)
+        first = model.parse_feed([row(1) | {"name": "First"}])[0]
+        second = model.parse_feed([row(2) | {"name": "Second"}])[0]
+        worker.enqueue(first)
+        worker.enqueue(second)
+        sleep = AsyncMock()
+        with patch.object(translator, "asyncio", SimpleNamespace(sleep=sleep, CancelledError=asyncio.CancelledError)):
+            worker.start()
+            try:
+                await asyncio.wait_for(worker.queue.join(), 1)
+            finally:
+                await worker.stop()
+        titles = [json.loads(args["json"]["messages"][1]["content"])["title"] for _, args in session.calls]
+        self.assertEqual(titles, ["First", "Second", "First"])
+        self.assertEqual(sleep.await_count, 1)
+
+    async def test_removal_clears_shared_feed_only_for_last_entry(self):
+        class ConfigEntry:
+            def __class_getitem__(cls, item):
+                return cls
+        storage = AsyncMock()
+        imports = {
+            "homeassistant.config_entries": {"ConfigEntry": ConfigEntry},
+            "homeassistant.const": {"Platform": SimpleNamespace(SENSOR="sensor", EVENT="event")},
+            "homeassistant.helpers.aiohttp_client": modules["homeassistant.helpers.aiohttp_client"],
+            "homeassistant.helpers.storage": {"Store": lambda *args: storage},
+        }
+        with patch.dict(sys.modules, {name: ModuleType(name) for name in imports} | {
+            f"{PACKAGE}.coordinator": coordinator, f"{PACKAGE}.feed": feed,
+        }):
+            for name, attrs in imports.items():
+                vars(sys.modules[name]).update(attrs)
+            integration = importlib.import_module(f"{PACKAGE}.__init__")
+        entry = SimpleNamespace(entry_id="one")
+        other = SimpleNamespace(entry_id="two")
+        entries = [entry, other]
+        client = object()
+        hass = SimpleNamespace(data={model.DOMAIN: client}, config_entries=SimpleNamespace(async_entries=lambda _: entries))
+        await integration.async_remove_entry(hass, entry)
+        self.assertIs(hass.data[model.DOMAIN], client)
+        entries[:] = [other]
+        await integration.async_remove_entry(hass, other)
+        self.assertNotIn(model.DOMAIN, hass.data)
+        self.assertEqual(storage.async_remove.await_count, 2)

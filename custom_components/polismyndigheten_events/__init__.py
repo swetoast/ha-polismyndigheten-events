@@ -36,3 +36,5 @@ async def async_unload_entry(hass, entry: ConfigEntry[Coordinator]) -> bool:
 
 async def async_remove_entry(hass, entry: ConfigEntry[Coordinator]) -> None:
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.translations").async_remove()
+    if not any(other.entry_id != entry.entry_id for other in hass.config_entries.async_entries(DOMAIN)):
+        hass.data.pop(DOMAIN, None)

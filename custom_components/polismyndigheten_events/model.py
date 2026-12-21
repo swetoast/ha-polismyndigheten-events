@@ -36,6 +36,16 @@ def point(value: object) -> tuple[float, float] | None:
     return (lat, lon) if -90 <= lat <= 90 and -180 <= lon <= 180 and (lat or lon) else None
 
 
+def parse_radius(value: object) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return None
+    try:
+        radius = float(value)
+    except (ValueError, OverflowError):
+        return None
+    return radius if 0.1 <= radius <= 200 else None
+
+
 def distance_km(a: tuple[float, float], b: tuple[float, float]) -> float:
     lat1, lon1, lat2, lon2 = map(math.radians, (*a, *b))
     h = math.sin((lat2 - lat1) / 2)**2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2)**2
@@ -92,7 +102,9 @@ def parse_feed(payload: object) -> tuple[Notice, ...]:
                     url = candidate
             notice = Notice(ident, when.astimezone(timezone.utc), category.strip(), title.strip(),
                             summary.strip(), place.strip(), point(location.get("gps")), url)
-            notices.setdefault(ident, notice)
+            previous = notices.get(ident)
+            if previous is None or notice.time > previous.time:
+                notices[ident] = notice
         except (KeyError, TypeError, ValueError, OverflowError):
             continue
     if payload and not notices:
@@ -108,21 +120,22 @@ class Area:
     categories: frozenset[str]
     ignore_summaries: bool
     center: tuple[float, float] | None
-    radius: float
+    radius: float | None
 
     @classmethod
     def from_data(cls, data):
         name = data["name"]
+        radius = parse_radius(data.get("radius_km"))
         return cls(name, data["mode"], frozenset(filter(None, map(place_key, [name, *data.get("aliases", "").split(",")]))),
                    frozenset(s.strip().casefold() for s in data.get("categories", "").split(";") if s.strip()),
-                   data["ignore_summaries"], point(data.get("center")), data["radius_km"])
+                   data["ignore_summaries"], point(data.get("center")), radius)
 
     def match(self, notice: Notice) -> bool:
         if (self.ignore_summaries and notice.is_summary) or (self.categories and notice.category.casefold() not in self.categories):
             return False
         if self.mode != "radius" and place_key(notice.location) in self.names:
             return True
-        return bool(self.mode != "name" and self.center and notice.coordinates and
+        return bool(self.mode != "name" and self.radius is not None and self.center and notice.coordinates and
                     distance_km(self.center, notice.coordinates) <= self.radius)
 
 

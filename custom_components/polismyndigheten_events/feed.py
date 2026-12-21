@@ -22,6 +22,7 @@ class PoliceFeed:
         self.session = session
         self.lock = asyncio.Lock()
         self.last = None
+        self.last_request_succeeded = False
         self.next_request = 0.0
         self.blocked_until = 0.0
         self.gone = False
@@ -34,11 +35,11 @@ class PoliceFeed:
             if now < self.blocked_until:
                 raise FeedError("Polisen rate limit cooldown")
             if now < self.next_request:
-                if self.last is not None:
+                if self.last_request_succeeded and self.last is not None:
                     return self.last
                 raise FeedError("Waiting before retrying Polisen")
             self.next_request = now + 65
-            self.last = None
+            self.last_request_succeeded = False
             try:
                 async with self.session.get(API_URL, headers={"User-Agent": "PolismyndighetenEvents-HomeAssistant/0.4.0"},
                                             timeout=ClientTimeout(total=20), allow_redirects=False) as response:
@@ -58,7 +59,9 @@ class PoliceFeed:
                         raise FeedError("Polisen returned HTTP 429")
                     if response.status != 200:
                         raise FeedError(f"Polisen returned HTTP {response.status}")
-                    self.last = parse_feed(await response.json())
-                    return self.last
+                    notices = parse_feed(await response.json())
+                self.last = notices
+                self.last_request_succeeded = True
+                return notices
             except (ClientError, TimeoutError, ValueError) as err:
                 raise FeedError("Could not read the Polisen events feed") from err

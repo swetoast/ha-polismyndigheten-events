@@ -1,6 +1,6 @@
-# Brottskartan
+# Polismyndigheten Events
 
-An independent Home Assistant custom integration for Swedish police notices, built directly on Polismyndigheten's public events API. It does not scrape `brottskartan.app`, depend on Brottsplatskartan, or replace Home Assistant's built-in `brottsplatskartan` integration.
+An independent Home Assistant custom integration for Swedish police notices, built directly on Polismyndigheten's public events API. It is not affiliated with Polismyndigheten.
 
 ## Installation
 
@@ -9,20 +9,24 @@ Targeted at **Home Assistant Core 2026.12.3** (the same custom-component layout 
 ### Marketplace (custom repository)
 
 1. Once this repository is public on GitHub, open **Settings > Marketplace > Custom repositories**.
-2. Add [ha-brottskartan](https://github.com/swetoast/ha-brottskartan) as an **Integration**, then install **Brottskartan**.
-3. Restart Home Assistant, then go to **Settings > Devices & services** and add **Brottskartan**.
+2. Add [ha-polismyndigheten-events](https://github.com/swetoast/ha-polismyndigheten-events) as an **Integration**, then install **Polismyndigheten Events**.
+3. Restart Home Assistant, then go to **Settings > Devices & services** and add **Polismyndigheten Events**.
 
 ### Manual installation
 
-1. Extract the archive and copy `custom_components/brottskartan` into your Home Assistant `custom_components` directory (for Container, the host directory mounted at `/config`).
-2. Restart Home Assistant and go to **Settings > Devices & services > Add integration > Brottskartan**.
+1. Extract the archive and copy `custom_components/polismyndigheten_events` into your Home Assistant `custom_components` directory (for Container, the host directory mounted at `/config`).
+2. Restart Home Assistant and go to **Settings > Devices & services > Add integration > Polismyndigheten Events**.
 3. Configure your first area without YAML—for example, enter `Borås`, choose **City or county name**, and leave the radius center blank. Add, edit, or remove additional areas from the integration's entry page.
+
+## Moving from the previous package
+
+Home Assistant treats the new integration domain as a separate integration. Set it up fresh, update automations referencing the old entity IDs or previous bus event, and remove the old integration once the new one is working. Area settings and the translation cache are not migrated automatically.
 
 ## Entities and event behavior
 
 * **Notices in the last 24 hours**: Counts matching public notices using the timestamp reported by Polisen (not the fetch time), refreshing on each successful poll. Attributes expose only the latest matching notice rather than the full feed. Failed polls mark entities unavailable instead of reporting a misleading `0`.
 * **New police notice**: A per-area native event entity that emits `incident_reported` (or `summary_reported` when summaries are enabled), writing one state per matching notice even when multiple notices arrive in one poll.
-* **Automation triggers**: Trigger on the event entity *or* listen for `brottskartan_new_incident` (a cross-area batch event with `count` and `incidents`). Overlapping areas emit once per matching area, so pick one trigger path to avoid duplicate notifications.
+* **Automation triggers**: Trigger on the event entity *or* listen for `polismyndigheten_events_new_incident` (a cross-area batch event with `count` and `incidents`). Overlapping areas emit once per matching area, so pick one trigger path to avoid duplicate notifications.
 * **Baseline, deduplication, and translation timing**: The first successful poll after setup, restart, or reload establishes a silent baseline. Already-seen notices do not re-fire on edits or later polls, notices older than 24 hours do not trigger, and notices missed during downtime are not replayed on startup. Events do not wait for Ollama—use `title_sv` and `summary_sv` for reliable notification text; once a translation finishes, the count sensor's latest notice gains `title_en` and `summary_en` without firing another event.
 
 ## Area matching and polling
@@ -46,4 +50,4 @@ Offline unit tests use synthetic notices and simulated Home Assistant, HTTP, and
 * **Home Assistant**: [Config subentries](https://contributors.home-assistant.io/core/integrations/subentries/) and [event entities](https://developers.home-assistant.io/docs/core/entity/event/)
 * **Ollama**: [Structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
 
-Report bugs or request changes in the [GitHub issue tracker](https://github.com/swetoast/ha-brottskartan/issues).
+Report bugs or request changes in the [GitHub issue tracker](https://github.com/swetoast/ha-polismyndigheten-events/issues).

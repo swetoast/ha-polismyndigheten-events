@@ -4,22 +4,32 @@
       "user": {
         "title": "Lägg till område",
         "data": {
-          "name": "Kommun eller län",
-          "mode": "Matchningsläge",
-          "aliases": "Ytterligare ortnamn",
-          "center": "Radiecentrum",
-          "radius_km": "Radie (km)",
-          "categories": "Polisens händelsetyper",
-          "ignore_summaries": "Hoppa över sammanfattningar"
+          "name": "Kommun eller län"
         },
         "data_description": {
-          "name": "Använd namnet som Polisen visar, till exempel Borås.",
-          "mode": "Namn matchar publicerad plats. Radie använder ungefärliga områdescentrum.",
-          "aliases": "Valfria exakta alias, separerade med kommatecken.",
-          "center": "Krävs för radie och kombinerat läge: latitud, longitud i decimalgrader.",
-          "radius_km": "Används bara i radie- eller kombinerat läge.",
-          "categories": "Valfria exakta svenska händelsetyper, separerade med semikolon. Tomt fält inkluderar alla typer.",
-          "ignore_summaries": "Uteslut sammanfattningar som Sammanfattning natt."
+          "name": "Använd namnet i polisens notiser, till exempel Borås. För enbart radie kan du välja ett eget områdesnamn."
+        },
+        "description": "Ange kommunen eller länet du vill följa. Öppna Avancerat för radie eller filter.",
+        "sections": {
+          "advanced": {
+            "name": "Avancerat",
+            "data": {
+              "mode": "Matcha notiser efter",
+              "aliases": "Ytterligare ortnamn",
+              "center": "Radiecentrum",
+              "radius_km": "Radie (km)",
+              "categories": "Polisens händelsetyper",
+              "ignore_summaries": "Hoppa över sammanfattningar"
+            },
+            "data_description": {
+              "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen.",
+              "aliases": "Valfria exakta alias, separerade med kommatecken.",
+              "center": "Ange latitud och longitud med decimalpunkt, till exempel 57.72, 12.94.",
+              "radius_km": "Avstånd från centrum i kilometer.",
+              "categories": "Valfria exakta svenska händelsetyper, separerade med semikolon. Tomt fält inkluderar alla typer.",
+              "ignore_summaries": "Uteslut sammanfattningar som Sammanfattning natt."
+            }
+          }
         }
       }
     },
@@ -30,7 +40,7 @@
       "invalid_radius": "Ange en giltig radie."
     },
     "abort": {
-      "already_configured": "Brottskartan är redan konfigurerad."
+      "already_configured": "Polismyndigheten Events är redan konfigurerad."
     }
   },
   "config_subentries": {
@@ -44,43 +54,63 @@
         "user": {
           "title": "Lägg till område",
           "data": {
-            "name": "Kommun eller län",
-            "mode": "Matchningsläge",
-            "aliases": "Ytterligare ortnamn",
-            "center": "Radiecentrum",
-            "radius_km": "Radie (km)",
-            "categories": "Polisens händelsetyper",
-            "ignore_summaries": "Hoppa över sammanfattningar"
+            "name": "Kommun eller län"
           },
           "data_description": {
-            "name": "Använd namnet som Polisen visar, till exempel Borås.",
-            "mode": "Namn matchar publicerad plats. Radie använder ungefärliga områdescentrum.",
-            "aliases": "Valfria exakta alias, separerade med kommatecken.",
-            "center": "Krävs för radie och kombinerat läge: latitud, longitud i decimalgrader.",
-            "radius_km": "Används bara i radie- eller kombinerat läge.",
-            "categories": "Valfria exakta svenska händelsetyper, separerade med semikolon. Tomt fält inkluderar alla typer.",
-            "ignore_summaries": "Uteslut sammanfattningar som Sammanfattning natt."
+            "name": "Använd namnet i polisens notiser, till exempel Borås. För enbart radie kan du välja ett eget områdesnamn."
+          },
+          "description": "Ange kommunen eller länet du vill följa. Öppna Avancerat för radie eller filter.",
+          "sections": {
+            "advanced": {
+              "name": "Avancerat",
+              "data": {
+                "mode": "Matcha notiser efter",
+                "aliases": "Ytterligare ortnamn",
+                "center": "Radiecentrum",
+                "radius_km": "Radie (km)",
+                "categories": "Polisens händelsetyper",
+                "ignore_summaries": "Hoppa över sammanfattningar"
+              },
+              "data_description": {
+                "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen.",
+                "aliases": "Valfria exakta alias, separerade med kommatecken.",
+                "center": "Ange latitud och longitud med decimalpunkt, till exempel 57.72, 12.94.",
+                "radius_km": "Avstånd från centrum i kilometer.",
+                "categories": "Valfria exakta svenska händelsetyper, separerade med semikolon. Tomt fält inkluderar alla typer.",
+                "ignore_summaries": "Uteslut sammanfattningar som Sammanfattning natt."
+              }
+            }
           }
         },
         "reconfigure": {
           "title": "Ändra område",
           "data": {
-            "name": "Kommun eller län",
-            "mode": "Matchningsläge",
-            "aliases": "Ytterligare ortnamn",
-            "center": "Radiecentrum",
-            "radius_km": "Radie (km)",
-            "categories": "Polisens händelsetyper",
-            "ignore_summaries": "Hoppa över sammanfattningar"
+            "name": "Kommun eller län"
           },
           "data_description": {
-            "name": "Använd namnet som Polisen visar, till exempel Borås.",
-            "mode": "Namn matchar publicerad plats. Radie använder ungefärliga områdescentrum.",
-            "aliases": "Valfria exakta alias, separerade med kommatecken.",
-            "center": "Krävs för radie och kombinerat läge: latitud, longitud i decimalgrader.",
-            "radius_km": "Används bara i radie- eller kombinerat läge.",
-            "categories": "Valfria exakta svenska händelsetyper, separerade med semikolon. Tomt fält inkluderar alla typer.",
-            "ignore_summaries": "Uteslut sammanfattningar som Sammanfattning natt."
+            "name": "Använd namnet i polisens notiser, till exempel Borås. För enbart radie kan du välja ett eget områdesnamn."
+          },
+          "description": "Ange kommunen eller länet du vill följa. Öppna Avancerat för radie eller filter.",
+          "sections": {
+            "advanced": {
+              "name": "Avancerat",
+              "data": {
+                "mode": "Matcha notiser efter",
+                "aliases": "Ytterligare ortnamn",
+                "center": "Radiecentrum",
+                "radius_km": "Radie (km)",
+                "categories": "Polisens händelsetyper",
+                "ignore_summaries": "Hoppa över sammanfattningar"
+              },
+              "data_description": {
+                "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen.",
+                "aliases": "Valfria exakta alias, separerade med kommatecken.",
+                "center": "Ange latitud och longitud med decimalpunkt, till exempel 57.72, 12.94.",
+                "radius_km": "Avstånd från centrum i kilometer.",
+                "categories": "Valfria exakta svenska händelsetyper, separerade med semikolon. Tomt fält inkluderar alla typer.",
+                "ignore_summaries": "Uteslut sammanfattningar som Sammanfattning natt."
+              }
+            }
           }
         }
       },

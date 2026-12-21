@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import probatio
 
-from test_polismyndigheten_events import PACKAGE, model
+from test_legacy_install import PACKAGE, model
 
 
 class Flow:

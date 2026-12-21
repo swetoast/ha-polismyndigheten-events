@@ -1,4 +1,4 @@
-"""Brottskartan custom integration."""
+"""Polismyndigheten Events custom integration."""
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -12,6 +12,9 @@ PLATFORMS = [Platform.SENSOR, Platform.EVENT]
 
 
 async def async_setup_entry(hass, entry: ConfigEntry[Coordinator]) -> bool:
+    # Preserve the entry and registry IDs. Only replace the old default title.
+    if entry.title == "Brottskartan":
+        hass.config_entries.async_update_entry(entry, title="Polismyndigheten Events")
     if DOMAIN not in hass.data:
         hass.data[DOMAIN] = PoliceFeed(async_get_clientsession(hass))
     coordinator = Coordinator(hass, entry, hass.data[DOMAIN])
@@ -36,3 +39,5 @@ async def async_unload_entry(hass, entry: ConfigEntry[Coordinator]) -> bool:
 
 async def async_remove_entry(hass, entry: ConfigEntry[Coordinator]) -> None:
     await Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.translations").async_remove()
+    if not any(other.entry_id != entry.entry_id for other in hass.config_entries.async_entries(DOMAIN)):
+        hass.data.pop(DOMAIN, None)

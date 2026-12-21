@@ -103,7 +103,9 @@ def parse_feed(payload: object) -> tuple[Notice, ...]:
             notice = Notice(ident, when.astimezone(timezone.utc), category.strip(), title.strip(),
                             summary.strip(), place.strip(), point(location.get("gps")), url)
             previous = notices.get(ident)
-            if previous is None or notice.time > previous.time:
+            # The API provides no revision timestamp. For equal event times,
+            # use the last valid row in this response as a tie-breaker.
+            if previous is None or notice.time >= previous.time:
                 notices[ident] = notice
         except (KeyError, TypeError, ValueError, OverflowError):
             continue
@@ -129,6 +131,12 @@ class Area:
         return cls(name, data["mode"], frozenset(filter(None, map(place_key, [name, *data.get("aliases", "").split(",")]))),
                    frozenset(s.strip().casefold() for s in data.get("categories", "").split(";") if s.strip()),
                    data["ignore_summaries"], point(data.get("center")), radius)
+
+    def matching_key(self):
+        """Compare effective matching rules, not display names or inactive fields."""
+        names = self.names if self.mode != "radius" else frozenset()
+        circle = (self.center, self.radius) if self.mode != "name" and self.center and self.radius else None
+        return names, circle, self.categories, self.ignore_summaries
 
     def match(self, notice: Notice) -> bool:
         if (self.ignore_summaries and notice.is_summary) or (self.categories and notice.category.casefold() not in self.categories):

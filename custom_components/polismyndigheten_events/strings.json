@@ -7,7 +7,7 @@
           "name": "City or county"
         },
         "data_description": {
-          "name": "Use the name in police notices, for example Borås. For radius only, choose any area name."
+          "name": "Use the name in police notices, for example Uppsala. For radius only, choose any area name."
         },
         "description": "Enter the city or county you want to follow. Open Advanced for radius matching or filters.",
         "sections": {
@@ -22,9 +22,9 @@
               "ignore_summaries": "Skip summary notices"
             },
             "data_description": {
-              "mode": "Name is the default. Radius compares area centers, not exact incident locations.",
+              "mode": "Name is the default. Radius compares area centers, not exact incident locations. Overlapping areas can each report the same notice.",
               "aliases": "Optional exact aliases, separated by commas.",
-              "center": "Enter latitude and longitude in decimal degrees, for example 57.72, 12.94.",
+              "center": "Enter latitude and longitude in decimal degrees, for example 59.86, 17.64.",
               "radius_km": "Distance from the center in kilometers.",
               "categories": "Optional exact Swedish types separated by semicolons. Blank includes all types.",
               "ignore_summaries": "Exclude police roundups such as Sammanfattning natt."
@@ -57,7 +57,7 @@
             "name": "City or county"
           },
           "data_description": {
-            "name": "Use the name in police notices, for example Borås. For radius only, choose any area name."
+            "name": "Use the name in police notices, for example Uppsala. For radius only, choose any area name."
           },
           "description": "Enter the city or county you want to follow. Open Advanced for radius matching or filters.",
           "sections": {
@@ -72,9 +72,9 @@
                 "ignore_summaries": "Skip summary notices"
               },
               "data_description": {
-                "mode": "Name is the default. Radius compares area centers, not exact incident locations.",
+                "mode": "Name is the default. Radius compares area centers, not exact incident locations. Overlapping areas can each report the same notice.",
                 "aliases": "Optional exact aliases, separated by commas.",
-                "center": "Enter latitude and longitude in decimal degrees, for example 57.72, 12.94.",
+                "center": "Enter latitude and longitude in decimal degrees, for example 59.86, 17.64.",
                 "radius_km": "Distance from the center in kilometers.",
                 "categories": "Optional exact Swedish types separated by semicolons. Blank includes all types.",
                 "ignore_summaries": "Exclude police roundups such as Sammanfattning natt."
@@ -88,7 +88,7 @@
             "name": "City or county"
           },
           "data_description": {
-            "name": "Use the name in police notices, for example Borås. For radius only, choose any area name."
+            "name": "Use the name in police notices, for example Uppsala. For radius only, choose any area name."
           },
           "description": "Enter the city or county you want to follow. Open Advanced for radius matching or filters.",
           "sections": {
@@ -103,9 +103,9 @@
                 "ignore_summaries": "Skip summary notices"
               },
               "data_description": {
-                "mode": "Name is the default. Radius compares area centers, not exact incident locations.",
+                "mode": "Name is the default. Radius compares area centers, not exact incident locations. Overlapping areas can each report the same notice.",
                 "aliases": "Optional exact aliases, separated by commas.",
-                "center": "Enter latitude and longitude in decimal degrees, for example 57.72, 12.94.",
+                "center": "Enter latitude and longitude in decimal degrees, for example 59.86, 17.64.",
                 "radius_km": "Distance from the center in kilometers.",
                 "categories": "Optional exact Swedish types separated by semicolons. Blank includes all types.",
                 "ignore_summaries": "Exclude police roundups such as Sammanfattning natt."
@@ -118,7 +118,8 @@
         "invalid_name": "Enter a place name.",
         "duplicate_area": "This area already exists.",
         "invalid_center": "Enter valid latitude and longitude separated by a comma.",
-        "invalid_radius": "Enter a finite radius."
+        "invalid_radius": "Enter a finite radius.",
+        "duplicate_coverage": "Another area uses the same matching rules."
       },
       "abort": {
         "too_many_areas": "Up to 20 areas are supported.",

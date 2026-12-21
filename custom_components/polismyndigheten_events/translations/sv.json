@@ -7,7 +7,7 @@
           "name": "Kommun eller län"
         },
         "data_description": {
-          "name": "Använd namnet i polisens notiser, till exempel Borås. För enbart radie kan du välja ett eget områdesnamn."
+          "name": "Använd namnet i polisens notiser, till exempel Uppsala. För enbart radie kan du välja ett eget områdesnamn."
         },
         "description": "Ange kommunen eller länet du vill följa. Öppna Avancerat för radie eller filter.",
         "sections": {
@@ -22,9 +22,9 @@
               "ignore_summaries": "Hoppa över sammanfattningar"
             },
             "data_description": {
-              "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen.",
+              "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen. Samma notis kan visas i flera områden som överlappar.",
               "aliases": "Valfria exakta alias, separerade med kommatecken.",
-              "center": "Ange latitud och longitud med decimalpunkt, till exempel 57.72, 12.94.",
+              "center": "Ange latitud och longitud med decimalpunkt, till exempel 59.86, 17.64.",
               "radius_km": "Avstånd från centrum i kilometer.",
               "categories": "Valfria exakta svenska händelsetyper, separerade med semikolon. Tomt fält inkluderar alla typer.",
               "ignore_summaries": "Uteslut sammanfattningar som Sammanfattning natt."
@@ -57,7 +57,7 @@
             "name": "Kommun eller län"
           },
           "data_description": {
-            "name": "Använd namnet i polisens notiser, till exempel Borås. För enbart radie kan du välja ett eget områdesnamn."
+            "name": "Använd namnet i polisens notiser, till exempel Uppsala. För enbart radie kan du välja ett eget områdesnamn."
           },
           "description": "Ange kommunen eller länet du vill följa. Öppna Avancerat för radie eller filter.",
           "sections": {
@@ -72,9 +72,9 @@
                 "ignore_summaries": "Hoppa över sammanfattningar"
               },
               "data_description": {
-                "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen.",
+                "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen. Samma notis kan visas i flera områden som överlappar.",
                 "aliases": "Valfria exakta alias, separerade med kommatecken.",
-                "center": "Ange latitud och longitud med decimalpunkt, till exempel 57.72, 12.94.",
+                "center": "Ange latitud och longitud med decimalpunkt, till exempel 59.86, 17.64.",
                 "radius_km": "Avstånd från centrum i kilometer.",
                 "categories": "Valfria exakta svenska händelsetyper, separerade med semikolon. Tomt fält inkluderar alla typer.",
                 "ignore_summaries": "Uteslut sammanfattningar som Sammanfattning natt."
@@ -88,7 +88,7 @@
             "name": "Kommun eller län"
           },
           "data_description": {
-            "name": "Använd namnet i polisens notiser, till exempel Borås. För enbart radie kan du välja ett eget områdesnamn."
+            "name": "Använd namnet i polisens notiser, till exempel Uppsala. För enbart radie kan du välja ett eget områdesnamn."
           },
           "description": "Ange kommunen eller länet du vill följa. Öppna Avancerat för radie eller filter.",
           "sections": {
@@ -103,9 +103,9 @@
                 "ignore_summaries": "Hoppa över sammanfattningar"
               },
               "data_description": {
-                "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen.",
+                "mode": "Namn är standard. Radie jämför områdescentrum, inte den exakta händelseplatsen. Samma notis kan visas i flera områden som överlappar.",
                 "aliases": "Valfria exakta alias, separerade med kommatecken.",
-                "center": "Ange latitud och longitud med decimalpunkt, till exempel 57.72, 12.94.",
+                "center": "Ange latitud och longitud med decimalpunkt, till exempel 59.86, 17.64.",
                 "radius_km": "Avstånd från centrum i kilometer.",
                 "categories": "Valfria exakta svenska händelsetyper, separerade med semikolon. Tomt fält inkluderar alla typer.",
                 "ignore_summaries": "Uteslut sammanfattningar som Sammanfattning natt."
@@ -118,7 +118,8 @@
         "invalid_name": "Ange ett ortnamn.",
         "duplicate_area": "Området finns redan.",
         "invalid_center": "Ange giltig latitud och longitud separerade med kommatecken.",
-        "invalid_radius": "Ange en giltig radie."
+        "invalid_radius": "Ange en giltig radie.",
+        "duplicate_coverage": "Ett annat område har samma matchningsregler."
       },
       "abort": {
         "too_many_areas": "Högst 20 områden stöds.",
@@ -158,7 +159,7 @@
           "event_type": {
             "state": {
               "incident_reported": "Händelse rapporterad",
-              "summary_reported": "Sammanfattning publicerad"
+              "summary_reported": "Sammanfattning rapporterad"
             }
           }
         }

@@ -7,7 +7,7 @@ from homeassistant.core import callback
 from homeassistant.data_entry_flow import Optional, Required, section
 from homeassistant.helpers.selector import SelectSelector, SelectSelectorConfig, SelectSelectorMode
 
-from .model import DOMAIN, parse_radius, place_key, point
+from .model import Area, DOMAIN, parse_radius, place_key, point
 
 AREA_DEFAULTS = {
     "mode": "name",
@@ -71,6 +71,9 @@ def clean_area(user_input, others=(), current=None):
         data["radius_km"] = radius
         if point(data["center"]) is None:
             return data, {"base": "invalid_center"}
+    matching_key = Area.from_data(data).matching_key()
+    if any(Area.from_data(AREA_DEFAULTS | dict(sub.data)).matching_key() == matching_key for sub in others):
+        return data, {"name": "duplicate_coverage"}
     return data, {}
 
 

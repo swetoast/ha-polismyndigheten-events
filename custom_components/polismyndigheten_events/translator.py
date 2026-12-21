@@ -15,6 +15,7 @@ from .model import DOMAIN, Notice
 _LOGGER = logging.getLogger(__name__)
 CACHE_LIMIT = 1024
 MAX_ATTEMPTS = 3
+RETRY_DELAY = 120
 QUEUE_LIMIT = 32
 
 
@@ -55,7 +56,6 @@ class Translator:
         self.queue = asyncio.Queue(maxsize=QUEUE_LIMIT)
         self.pending = set()
         self.retry_after = 0.0
-        self.failures = 0
         self.task = None
 
     async def load(self):
@@ -137,8 +137,7 @@ class Translator:
                 try:
                     result = await self._translate(notice)
                 except (ClientError, TimeoutError, RetryableTranslationError) as err:
-                    self.failures += 1
-                    self.retry_after = monotonic() + min(3600, 60 * 2 ** min(self.failures, 6))
+                    self.retry_after = monotonic() + RETRY_DELAY
                     if attempt < MAX_ATTEMPTS:
                         self.queue.put_nowait((key, notice, attempt + 1))
                         requeued = True
@@ -147,11 +146,9 @@ class Translator:
                     continue
                 except ValueError as err:
                     # A bad response for this notice is not an endpoint outage.
-                    self.failures = 0
                     self.retry_after = 0.0
                     _LOGGER.debug("Ollama response rejected for notice %s: %s", notice.id, err)
                     continue
-                self.failures = 0
                 self.retry_after = 0.0
                 self.cache[key] = result
                 while len(self.cache) > CACHE_LIMIT:

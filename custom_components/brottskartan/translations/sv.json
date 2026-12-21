@@ -1,0 +1,147 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lägg till område",
+        "data": {
+          "name": "Kommun eller län",
+          "mode": "Matchningsläge",
+          "aliases": "Ytterligare ortnamn",
+          "center": "Radiecentrum",
+          "radius_km": "Radie (km)",
+          "categories": "Polisens händelsetyper",
+          "ignore_summaries": "Hoppa över sammanfattningar"
+        },
+        "data_description": {
+          "name": "Använd namnet som Polisen visar, till exempel Borås.",
+          "mode": "Namn matchar publicerad plats. Radie använder ungefärliga områdescentrum.",
+          "aliases": "Valfria exakta alias, separerade med kommatecken.",
+          "center": "Krävs för radie och kombinerat läge: latitud, longitud i decimalgrader.",
+          "radius_km": "Används bara i radie- eller kombinerat läge.",
+          "categories": "Valfria exakta svenska händelsetyper, separerade med semikolon. Tomt fält inkluderar alla typer.",
+          "ignore_summaries": "Uteslut sammanfattningar som Sammanfattning natt."
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Ange ett ortnamn.",
+      "duplicate_area": "Området finns redan.",
+      "invalid_center": "Ange giltig latitud och longitud separerade med kommatecken.",
+      "invalid_radius": "Ange en giltig radie."
+    },
+    "abort": {
+      "already_configured": "Brottskartan är redan konfigurerad."
+    }
+  },
+  "config_subentries": {
+    "area": {
+      "entry_type": "Område",
+      "initiate_flow": {
+        "user": "Lägg till område",
+        "reconfigure": "Ändra område"
+      },
+      "step": {
+        "user": {
+          "title": "Lägg till område",
+          "data": {
+            "name": "Kommun eller län",
+            "mode": "Matchningsläge",
+            "aliases": "Ytterligare ortnamn",
+            "center": "Radiecentrum",
+            "radius_km": "Radie (km)",
+            "categories": "Polisens händelsetyper",
+            "ignore_summaries": "Hoppa över sammanfattningar"
+          },
+          "data_description": {
+            "name": "Använd namnet som Polisen visar, till exempel Borås.",
+            "mode": "Namn matchar publicerad plats. Radie använder ungefärliga områdescentrum.",
+            "aliases": "Valfria exakta alias, separerade med kommatecken.",
+            "center": "Krävs för radie och kombinerat läge: latitud, longitud i decimalgrader.",
+            "radius_km": "Används bara i radie- eller kombinerat läge.",
+            "categories": "Valfria exakta svenska händelsetyper, separerade med semikolon. Tomt fält inkluderar alla typer.",
+            "ignore_summaries": "Uteslut sammanfattningar som Sammanfattning natt."
+          }
+        },
+        "reconfigure": {
+          "title": "Ändra område",
+          "data": {
+            "name": "Kommun eller län",
+            "mode": "Matchningsläge",
+            "aliases": "Ytterligare ortnamn",
+            "center": "Radiecentrum",
+            "radius_km": "Radie (km)",
+            "categories": "Polisens händelsetyper",
+            "ignore_summaries": "Hoppa över sammanfattningar"
+          },
+          "data_description": {
+            "name": "Använd namnet som Polisen visar, till exempel Borås.",
+            "mode": "Namn matchar publicerad plats. Radie använder ungefärliga områdescentrum.",
+            "aliases": "Valfria exakta alias, separerade med kommatecken.",
+            "center": "Krävs för radie och kombinerat läge: latitud, longitud i decimalgrader.",
+            "radius_km": "Används bara i radie- eller kombinerat läge.",
+            "categories": "Valfria exakta svenska händelsetyper, separerade med semikolon. Tomt fält inkluderar alla typer.",
+            "ignore_summaries": "Uteslut sammanfattningar som Sammanfattning natt."
+          }
+        }
+      },
+      "error": {
+        "invalid_name": "Ange ett ortnamn.",
+        "duplicate_area": "Området finns redan.",
+        "invalid_center": "Ange giltig latitud och longitud separerade med kommatecken.",
+        "invalid_radius": "Ange en giltig radie."
+      },
+      "abort": {
+        "too_many_areas": "Högst 20 områden stöds.",
+        "reconfigure_successful": "Området uppdaterades."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ollama-översättning",
+        "data": {
+          "ollama_url": "Ollama-serverns URL",
+          "ollama_model": "Installerad modell"
+        },
+        "data_description": {
+          "ollama_url": "Lämna tomt för att inaktivera. Använd URL:en som Home Assistant kan nå.",
+          "ollama_model": "Ange det exakta namnet på en lokal modell installerad i Ollama."
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Ange en HTTP- eller HTTPS-basadress utan inloggningsuppgifter eller sökväg.",
+      "missing_model": "Ange namnet på en installerad modell."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "notices": {
+        "name": "Notiser senaste 24 timmarna"
+      }
+    },
+    "event": {
+      "incident": {
+        "name": "Ny polisnotis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "incident_reported": "Händelse rapporterad",
+              "summary_reported": "Sammanfattning publicerad"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "match_mode": {
+      "options": {
+        "name": "Namn",
+        "radius": "Radie",
+        "hybrid": "Namn eller radie"
+      }
+    }
+  }
+}

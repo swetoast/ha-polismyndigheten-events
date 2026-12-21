@@ -35,7 +35,7 @@ def area_schema(*, expanded=False):
                 probatio.Coerce(float), probatio.Range(min=0.1, max=200),
             ),
             Optional("aliases", default="", visible=ALIASES_VISIBLE): probatio.All(str, probatio.Length(max=500)),
-            probatio.Optional("categories", default=""): probatio.All(str, probatio.Length(max=500)),
+            Optional("categories", default=""): probatio.All(str, probatio.Length(max=500)),
             probatio.Required("ignore_summaries", default=True): bool,
         }), {"collapsed": not expanded}),
     })
@@ -62,6 +62,7 @@ def clean_area(user_input, others=(), current=None):
     key = place_key(data["name"])
     if not key:
         return data, {"name": "invalid_name"}
+    other_areas = [Area.from_data(AREA_DEFAULTS | dict(sub.data)) for sub in others]
     if any(place_key(sub.data["name"]) == key for sub in others):
         return data, {"name": "duplicate_area"}
     if mode != "name":
@@ -71,9 +72,12 @@ def clean_area(user_input, others=(), current=None):
         data["radius_km"] = radius
         if point(data["center"]) is None:
             return data, {"base": "invalid_center"}
-    matching_key = Area.from_data(data).matching_key()
-    if any(Area.from_data(AREA_DEFAULTS | dict(sub.data)).matching_key() == matching_key for sub in others):
+    candidate = Area.from_data(data)
+    matching_key = candidate.matching_key()
+    if any(area.matching_key() == matching_key for area in other_areas):
         return data, {"name": "duplicate_coverage"}
+    if mode != "radius" and any(key in area.names for area in other_areas):
+        return data, {"name": "duplicate_area"}
     return data, {}
 
 

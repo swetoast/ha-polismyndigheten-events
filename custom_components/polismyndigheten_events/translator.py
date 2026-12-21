@@ -14,13 +14,14 @@ from .model import DOMAIN, Notice
 
 _LOGGER = logging.getLogger(__name__)
 CACHE_LIMIT = 1024
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 2
 RETRY_DELAY = 120
 QUEUE_LIMIT = 32
 
 
 class RetryableTranslationError(Exception):
     """The Ollama service is temporarily unavailable."""
+
 
 FIELDS = ("title_en", "summary_en")
 FORMAT = {"type": "object", "properties": {key: {"type": "string"} for key in FIELDS},
@@ -123,9 +124,6 @@ class Translator:
 
     async def _run(self):
         while True:
-            # Backoff is shared by requests to the same Ollama endpoint.
-            # Wait before taking work when possible, so a failed item does not
-            # hold the worker while other notices are already queued.
             waiting_for_work = self.queue.empty()
             if not waiting_for_work and (delay := self.retry_after - monotonic()) > 0:
                 await asyncio.sleep(delay)
@@ -138,14 +136,13 @@ class Translator:
                     result = await self._translate(notice)
                 except (ClientError, TimeoutError, RetryableTranslationError) as err:
                     self.retry_after = monotonic() + RETRY_DELAY
-                    if attempt < MAX_ATTEMPTS:
+                    if attempt < MAX_ATTEMPTS and not self.queue.full():
                         self.queue.put_nowait((key, notice, attempt + 1))
                         requeued = True
                     else:
                         _LOGGER.debug("Ollama retry limit reached for notice %s (%s)", notice.id, type(err).__name__)
                     continue
                 except ValueError as err:
-                    # A bad response for this notice is not an endpoint outage.
                     self.retry_after = 0.0
                     _LOGGER.debug("Ollama response rejected for notice %s: %s", notice.id, err)
                     continue

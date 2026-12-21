@@ -1,0 +1,147 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add area",
+        "data": {
+          "name": "City or county",
+          "mode": "Match mode",
+          "aliases": "Additional place names",
+          "center": "Radius center",
+          "radius_km": "Radius (km)",
+          "categories": "Police categories",
+          "ignore_summaries": "Skip summary notices"
+        },
+        "data_description": {
+          "name": "Use the name shown by Polisen, for example Borås.",
+          "mode": "Name matches the published place; radius uses approximate area centers.",
+          "aliases": "Optional exact aliases, separated by commas.",
+          "center": "Required for radius and hybrid: latitude, longitude in decimal degrees.",
+          "radius_km": "Only used in radius or hybrid mode.",
+          "categories": "Optional exact Swedish types separated by semicolons. Blank includes all types.",
+          "ignore_summaries": "Exclude police roundups such as Sammanfattning natt."
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Enter a place name.",
+      "duplicate_area": "This area already exists.",
+      "invalid_center": "Enter valid latitude and longitude separated by a comma.",
+      "invalid_radius": "Enter a finite radius."
+    },
+    "abort": {
+      "already_configured": "Polismyndigheten Events is already configured."
+    }
+  },
+  "config_subentries": {
+    "area": {
+      "entry_type": "Area",
+      "initiate_flow": {
+        "user": "Add area",
+        "reconfigure": "Edit area"
+      },
+      "step": {
+        "user": {
+          "title": "Add area",
+          "data": {
+            "name": "City or county",
+            "mode": "Match mode",
+            "aliases": "Additional place names",
+            "center": "Radius center",
+            "radius_km": "Radius (km)",
+            "categories": "Police categories",
+            "ignore_summaries": "Skip summary notices"
+          },
+          "data_description": {
+            "name": "Use the name shown by Polisen, for example Borås.",
+            "mode": "Name matches the published place; radius uses approximate area centers.",
+            "aliases": "Optional exact aliases, separated by commas.",
+            "center": "Required for radius and hybrid: latitude, longitude in decimal degrees.",
+            "radius_km": "Only used in radius or hybrid mode.",
+            "categories": "Optional exact Swedish types separated by semicolons. Blank includes all types.",
+            "ignore_summaries": "Exclude police roundups such as Sammanfattning natt."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit area",
+          "data": {
+            "name": "City or county",
+            "mode": "Match mode",
+            "aliases": "Additional place names",
+            "center": "Radius center",
+            "radius_km": "Radius (km)",
+            "categories": "Police categories",
+            "ignore_summaries": "Skip summary notices"
+          },
+          "data_description": {
+            "name": "Use the name shown by Polisen, for example Borås.",
+            "mode": "Name matches the published place; radius uses approximate area centers.",
+            "aliases": "Optional exact aliases, separated by commas.",
+            "center": "Required for radius and hybrid: latitude, longitude in decimal degrees.",
+            "radius_km": "Only used in radius or hybrid mode.",
+            "categories": "Optional exact Swedish types separated by semicolons. Blank includes all types.",
+            "ignore_summaries": "Exclude police roundups such as Sammanfattning natt."
+          }
+        }
+      },
+      "error": {
+        "invalid_name": "Enter a place name.",
+        "duplicate_area": "This area already exists.",
+        "invalid_center": "Enter valid latitude and longitude separated by a comma.",
+        "invalid_radius": "Enter a finite radius."
+      },
+      "abort": {
+        "too_many_areas": "Up to 20 areas are supported.",
+        "reconfigure_successful": "Area updated."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ollama translation",
+        "data": {
+          "ollama_url": "Ollama server URL",
+          "ollama_model": "Installed model"
+        },
+        "data_description": {
+          "ollama_url": "Leave blank to disable. Use the URL reachable from Home Assistant.",
+          "ollama_model": "Enter the exact name of a local model installed in Ollama."
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Enter an HTTP or HTTPS base URL without credentials or a path.",
+      "missing_model": "Enter an installed model name."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "notices": {
+        "name": "Notices in the last 24 hours"
+      }
+    },
+    "event": {
+      "incident": {
+        "name": "New police notice",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "incident_reported": "Incident reported",
+              "summary_reported": "Summary reported"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "match_mode": {
+      "options": {
+        "name": "City or county name",
+        "radius": "Radius",
+        "hybrid": "Name or radius"
+      }
+    }
+  }
+}
